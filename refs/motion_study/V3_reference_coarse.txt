@@ -1,0 +1,7 @@
+== V3 reference: 200 frames at 30 fps
+  big shapes: still the same after 0.1s:1.00 0.2s:1.00 0.5s:0.99 1.0s:0.98 2.0s:0.94
+  big shapes: change per frame calm (10th pct) 0.0001, busy (90th pct) 0.0103, jumps per second 6.9
+  mid-size detail: still the same after 0.1s:0.95 0.2s:0.96 0.5s:0.82 1.0s:0.59 2.0s:0.30
+  mid-size detail: change per frame calm (10th pct) 0.0021, busy (90th pct) 0.0948, jumps per second 7.3
+  brightness: variation 0.23; fast swing (5th-95th pct of the part quicker than 0.5 s) 0.56 of the average
+  centre of light wanders: std 0.008 short-sides; flat bright area (pixels above 0.6 that are smooth): 20.1% of the frame

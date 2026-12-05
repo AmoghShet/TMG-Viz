@@ -1,0 +1,29 @@
+# environments
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# generated: renders, review clips, proof frames, arrangement backups
+out/
+
+# generated: the song's feature caches (viz/analyze.py and viz/voice.py make them from the audio)
+*.npz
+*.npy
+
+# audio is never committed (the song and its stems are read from where they live)
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+stems/audio/
+
+# reference frames from other people's videos, screenshots and photos
+refs/**/*.jpg
+refs/**/*.webp
+refs/**/*.png
+
+# rollback copies of viz/ made during the build (git takes over from here)
+snapshots/

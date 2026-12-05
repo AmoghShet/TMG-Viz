@@ -1,0 +1,776 @@
+# Every setting of the visualiser. Saved changes reach the live window within a second.
+# Sizes are fractions of frame height. Times are seconds.
+# Looks are named presets under [looks.NAME]; [look] active picks the one that plays everywhere, or "timeline" for the
+# whole-song arrangement in files.arrangement (render.py; the section editor viz/editor.py always plays it).
+
+[look]
+active = "v1"
+
+[files]
+song = "/Users/amoghshet/Library/Mobile Documents/com~apple~CloudDocs/Music/Mo/Dysthymic [LP]/6. Today's Modern Graves.wav"
+features = "viz/features.npz"   # relative to the project folder
+arrangement = "viz/song.toml"   # which look plays where in the whole song; the section editor rewrites it
+voice = "viz/voice.npz"         # the voice's level and onset strength from the vocal stems ([voice] stems; made by viz/voice.py)
+
+[output]
+fps = 30
+aspect = 1.7777777777777777     # 16:9 master
+portrait_rotation = "cw"        # 9:16 = the master turned 90 degrees clockwise
+
+[export]
+codec = "hevc_videotoolbox"
+profile = "main10"
+pix_fmt = "p010le"
+bitrate = "40M"
+audio_codec = "alac"
+
+# Quality tiers. Point count = points_per_pixel x width x height, so density is the same at every size.
+# Pause-to-refine in the live window keeps adding points until it reaches the final tier's density.
+[quality.live]
+height = 720                    # holds the 33 ms budget at 30 fps: median 18 ms, p95 21 ms (reports/phase_2a.md)
+points_per_pixel = 0.5
+
+[quality.final]
+height = 1080
+points_per_pixel = 2.0
+
+[live]
+window_height = 540             # window size in screen points (Retina doubles the pixels)
+display_latency = 0.0167        # seconds added to the audio clock: the frame drawn now is seen about one refresh later
+editor_height = 450             # the section editor's picture height, drawn at the final tier's points per pixel (the looks keep their density): 800x450 keeps single-look frames near 30 fps
+
+[silence]                       # gaps in the audio that cut the picture to black
+threshold_db = -50.0
+min_length = 0.05
+film_through_cut = true         # grain, dust and hairlines stay visible while the light is cut
+
+# While the voice sings it leads the looks' reactions and the beat drops to secondary (for the whole song, every look).
+# With w = lead x how much the voice leads at that moment: what a pulse does with a size (kick, flash, arm flares, centre
+# flare, tint, V2's glints) happens on beat pulses x (1 - w (1 - beat_share)) and on voice pulses x w, the voice pulses
+# scaled per look so the total stays what the beat gave (the voice gives 1 - beat_share of it); the bass layer follows
+# the bass for the beat's share and the voice's level for the rest, at the same mean; what a pulse does once (a V4 shape
+# state, a V2 cut, a hand-over landing) follows voice pulses where w >= 0.5, beat pulses elsewhere. Voice pulses are
+# picked with each look's own [pulse] min_gap and prominence. The loudness follow, silence cuts and the fade do not change.
+[voice]
+lead = 1.0                      # how far the voice takes over while it sings; 0 = the visualiser as it was before the voice led
+beat_share = 0.25               # the beat's share of the reaction while the voice fully leads (the voice gives the rest)
+threshold_db = -30.0            # the voice sings where its level (25 ms) is above this, in dB under its own 95th percentile
+hold = 1.0                      # gaps between sung notes shorter than this count as singing (s)
+ease = 0.3                      # the lead rises over this before the voice starts and falls over this after it stops (s)
+stems = { "stems/audio/vocal track 1.wav" = 1.0, "stems/audio/vocal track 2.wav" = 1.0, "stems/audio/vocal track 3.wav" = 0.5, "stems/audio/vocal track 4.wav" = 1.0, "stems/audio/vocal track 5.wav" = 1.0 }   # summed by viz/voice.py; track 3 sits 6 dB hotter in its file than in the mix
+
+# Smoothing of features. attack/release: separate rise and fall times.
+# tau + energy weight: weighted by loudness so quiet troughs and the noise floor don't dominate.
+[smoothing]
+level = { attack = 0.10, release = 0.30 }
+level_slow = { source = "level", attack = 0.30, release = 0.50 }   # trails loudness ~300-400 ms (V1)
+brightness_slow = { source = "brightness", attack = 0.5, release = 0.1 }   # the filter sweep (V2 fills and softens as it opens); fast release so the noise burst before the breakdown does not carry into it
+sub_fast = { source = "sub", attack = 0.02, release = 0.15 }      # each bass note: up fast, back down (bass layer light)
+sub_swell = { source = "sub", attack = 0.02, release = 0.22 }     # the same with a longer fall, for the swell's weight
+pump = { attack = 0.02, release = 0.15 }
+sub = { attack = 0.10, release = 0.30 }
+bass = { attack = 0.10, release = 0.30 }
+mid = { attack = 0.10, release = 0.30 }
+high = { attack = 0.10, release = 0.30 }
+air = { attack = 0.10, release = 0.30 }
+width = { tau = 0.30, weight = "energy" }
+brightness = { tau = 0.30, weight = "energy" }
+noisiness = { tau = 0.30, weight = "energy" }
+
+# The song's structure (names and starts). Which look plays where is the arrangement file (files.arrangement).
+[[sections]]
+name = "intro"
+start = 0.0
+[[sections]]
+name = "a"
+start = 44.0
+[[sections]]
+name = "lift"
+start = 87.5
+[[sections]]
+name = "breakdown"
+start = 127.5
+[[sections]]
+name = "climax"
+start = 167.5
+[[sections]]
+name = "outro"
+start = 211.5
+
+# ---------------------------------------------------------------------------------------------------------------
+# Phase 1 test pattern: neutral white strings with flow, and a core.
+[looks.pattern]
+generator = "strings"
+shutter = 0.5                   # fraction of a frame; motion blur
+
+[looks.pattern.strings]
+count = 40
+span = 0.8
+flow = 0.05
+flow_scale = 1.3
+flow_speed = 0.1
+flow_steps = 8
+focus_blur = 0.0
+
+[looks.pattern.light]
+exposure = 0.03                 # mean point light at full level
+density_log = 0.0               # 0 = linear accumulation
+vibrancy = 1.0
+hot_warmth = 0.0
+hot_level = 4.0
+de_radius = 0.0                 # density estimation off
+de_level = 1.0
+level_floor = 0.1               # brightness = exposure x (floor + amount x level / its 95th percentile)
+level_amount = 0.9
+core_size = 0.01
+core_gain = 0.0
+core_color = [1.0, 1.0, 1.0]
+halo_size = 0.01
+halo_gain = 3.0
+core_floor = 0.2                # halo light = halo_gain x (floor + amount x (core_curve / its 95th percentile)^contrast)
+core_amount = 0.8
+core_curve = "pump"
+core_contrast = 1.0
+level_curve = "level"
+
+[looks.pattern.drive]           # song-driven phase; off for the test pattern (phase = clock time)
+drift = 1.0
+kick = 0.0
+kick_decay = 0.05
+flash = 0.0
+flash_attack = 0.015
+flash_decay = 0.06
+tint = 0.0
+arm_vary = 0.0
+arm_base = 1.0
+arm_flare_gain = 0.0
+arm_rate = 0.0
+arm_width = [0.27, 0.57]
+arm_off = 0.0
+arm_speed = 0.0
+arm_pair = 0.0
+arm_pair2 = 0.0
+centre_flare = false
+centre_gain = 0.0
+centre_matter = 0.0
+centre_reach = [0.1, 0.1]
+centre_level = 15.0
+centre_pow = 2.0
+centre_rate = 0.0
+centre_attack = 0.015
+centre_decay = 0.1
+chord_kick = 0.0                # phase jump on each chord change (a new arrangement); 0 = off
+chord_decay = 0.1
+flash_ramp = [0.0, 0.0, 1.0, 1.0]   # flash depth grows through a stretch: [start s, end s, gain at start, gain at end]; this = as set
+
+[looks.pattern.bass]                # V4's bass layer; off here
+bass_layer = false
+light = 0.0
+light_curve = "sub_fast"
+size = 0.0
+size_curve = "sub_swell"
+
+[looks.pattern.pulse]
+source = "pump"
+prominence = 0.15
+min_gap = 0.12
+gap_min = 0.1
+gap_max = 0.33
+
+[looks.pattern.flash]           # the strongest hits fire a short flash
+min_percentile = 95
+decay = 0.08
+exposure_gain = 3.0
+core_gain = 6.0
+
+[looks.pattern.lens]
+bloom = { radii = [0.004, 0.016, 0.064], gains = [0.12, 0.06, 0.03] }
+streak = { threshold = 0.8, h_length = 0.3, v_length = 0.2, h_gain = 0.6, v_gain = 0.4, tail = 0.0, tail_length = 1.0, color = [1.0, 1.0, 1.0], tint = 0.0 }
+hatch = { amount = 0.0, h_length = 0.03, v_length = 0.03, texels = 256, dither = 0.0, step = 1.0 }
+fringe = { amount = 0.002 }
+soften = { sigma = 0.0007 }
+vignette = { amount = 0.35, inner = 0.4 }
+rolloff = { exposure = 1.0, white = 0.6 }
+ramp = { amount = 1.0, stops = [[0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]] }
+grain = { amount = 0.025, shadow = 1.5, size = 0.0012, step = 0.016667 }
+dust = { amount = 0.15, density = 40.0, size = 0.0012 }
+hairline = { amount = 0.06, h_rate = 0.3, v_rate = 0.5, width = 0.0008 }
+
+# ---------------------------------------------------------------------------------------------------------------
+# V1, the nebula cross (reference: the AQP8gx... clip). Colours come from viz/palettes/v1.json, sampled from it.
+[looks.v1]
+generator = "flame"             # each point runs its own chaos game through a set of drifting transforms
+palette = "v1"
+shutter = 0.5
+
+[looks.v1.flame]
+seed = 8
+transforms = 4
+variations = { linear = 1.0, sinusoidal = 1.0, spherical = 0.6, swirl = 0.6, horseshoe = 0.3, bubble = 0.6, julia = 0.6, disc = 0.3, blur = 0.0, gaussian = 0.0 }
+contraction = [0.4, 0.85]       # range of each transform's main scale
+anisotropy = [0.15, 1.0]        # range of its second scale as a fraction of the first (low = stretched into filaments)
+spread = 0.3                    # range of each transform's offset
+iterations = 20
+evolve_speed = 0.9              # how fast the transforms drift (cycles per unit phase)
+evolve_offset = 0.0              # where in its evolution the flame is: phase units added to the song phase (x evolve_speed)
+evolve_amount = 1.0            # how far they drift
+color_speed = 0.95
+soft = 0.04                     # gaussian jitter at every step (flame-space units)
+soft_pow = 2.0                  # per point soft x u^pow: > 1 keeps more points sharp (filaments), < 1 more haze
+zoom = 0.5                     # flame space -> frame height
+center = [0.0, 0.0]
+rotation = 0.0                  # degrees
+life = 1.0                      # phase units a point of smoke is carried before it is re-emitted from the flame
+flow_steps = 8                  # flow steps per life
+flow = 0.7                     # distance carried per unit phase (frame heights)
+flow_scale = 3.0                # flow cells per frame height
+flow_evolve = 0.5               # how fast the flow field itself changes per unit phase
+fade_pow = 0.8                  # smoke light fades with age as (1 - age)^pow
+flow_large = 1.0                # weight of a larger, slower flow octave (uneven structure sizes)
+seam_flow = 1.0                 # flow mismatch across the 9:16 view's horizontal axis: above and below differ (V1's seam)
+zone = 1.0                      # how much a point's colour comes from the colour-zone field where it is
+zone_scale = 1.8                # colour zones per frame height
+zone_speed = 0.6                # how fast the zones change per unit phase
+zone_contrast = 1.0             # 1 = palette colours in the reference's proportions; higher = harder zone edges, more of the ends
+haze_share = 0.7                # share of points blurred into haze volumes; the rest stay sharp for fold edges
+haze_min = 0.02
+haze_max = 0.06
+light_radius = 0.45             # the cloud's light falls off with distance from the centre (gaussian radius)
+seam = 0.7                      # how much darker a quadrant can get than its neighbour
+seam_speed = 0.03
+blur_min = 0.0                  # depth of field: each point is blurred by a radius between these
+blur_max = 0.02
+blur_pow = 1.0                  # < 1 favours blurred points, > 1 favours sharp ones
+
+[looks.v1.light]
+exposure = 0.1
+density_log = 20.0
+hot_warmth = 0.0                # dense light shifts towards the palette's warm end; off (user chose the haze without it, 03:26)
+hot_level = 2.5                 # density, x the frame mean, where that shift is half way
+vibrancy = 1.3                  # chroma of the accumulated light (1 = as summed)
+de_radius = 0.004               # density estimation: sparse points spread over this radius (frame height)
+de_level = 2.0                  # ...where density is below this many times the frame mean
+level_floor = 0.0
+level_amount = 1.0
+core_size = 0.0008                # the invisible core point that feeds the arms (not drawn)
+core_gain = 10.0                # the core point: steady, never out; it feeds the streak arms
+core_color = [1.2548, 0.8866, 1.3734]   # palettes/v1.json "hot"
+halo_size = 0.025               # the glow around the core, which swells slowly with loudness
+halo_gain = 0.0
+core_floor = 0.1                # halo light = halo_gain x (floor + amount x (core_curve / its 95th percentile)^contrast)
+core_amount = 1.5               # the core never goes out and swells slowly with loudness, ~300-400 ms late (V1)
+core_curve = "level_slow"
+core_contrast = 4.0               # (curve / 95th pct)^contrast: this song's loudness swings less than V1's music
+level_curve = "level_slow"      # slow brightness follows this curve; fast flashes come from the pulses
+
+[looks.v1.drive]                # the song moves the look: slow drift between pulses, a burst on each pulse
+drift = 0.8                     # phase per second between pulses
+kick = 0.7                      # phase jump per pulse (at strength 1): how far the smoke is carried and re-formed
+kick_decay = 0.08               # seconds the jump takes to settle
+flash = 2.5                     # picture brightness flash on a pulse
+flash_attack = 0.015            # flash rises in about a frame...
+flash_decay = 0.06              # ...and falls over two or three
+tint = 0.0                      # colour cast each pulse pushes the light towards (0..1); a new palette colour per pulse
+arm_vary = 1.0                  # 0 = streak arms always full; 1 = each half-arm follows its own light
+arm_base = 1.0                  # slow part of each half-arm's light...
+arm_off = 0.22                  # ...which is off this share of the time
+arm_speed = 0.5                 # how fast the slow part changes, per unit phase
+arm_flare_gain = 1.0            # flares of each half-arm on its chosen pulses
+arm_rate = 0.3                  # share of pulses that fire a flare on a given half-arm
+arm_width = [0.27, 0.57]        # flare length in seconds (8-17 frames at 30 fps, as V1)
+arm_pair = 0.5                  # how much the master's left and right arms (V1's up and down in 9:16) share
+arm_pair2 = 0.0                 # how much the master's up and down arms (V1's left and right in 9:16) share
+centre_flare = true             # the centre flare on chosen pulses: true = V1 as approved (C), false = the haze-only baseline (A); key C in the live window
+centre_gain = 3.0               # its strength: the core source feeding the arms rises x(1 + gain)...
+centre_matter = 2.0             # ...and the dense matter near the crossing brightens x(1 + this x (density/level)^pow)
+centre_reach = [0.1, 0.1]       # how far that reaches across / along the axes from the crossing, frame heights
+centre_level = 15.0             # density (x the frame mean) that gets the full gain...
+centre_pow = 2.0                # ...and how steeply it falls below that: the shape comes from the matter, the haze is barely touched
+centre_rate = 0.7               # share of pulses that fire it
+centre_attack = 0.015           # rises in about a frame...
+centre_decay = 0.1              # ...and dies over a few
+chord_kick = 0.0                # phase jump on each chord change (a new arrangement); 0 = off
+chord_decay = 0.1
+flash_ramp = [0.0, 0.0, 1.0, 1.0]   # flash depth grows through a stretch: [start s, end s, gain at start, gain at end]; this = as set
+
+[looks.v1.bass]                # V4's bass layer; off here
+bass_layer = false
+light = 0.0
+light_curve = "sub_fast"
+size = 0.0
+size_curve = "sub_swell"
+
+[looks.v1.pulse]                # PLAN 6.8: the pulse list that drives the look
+source = "pump"                 # a feature's peaks (the song's own pulse) or "clock" (seeded irregular gaps)
+prominence = 0.05               # peak prominence, in units of the feature's 95th percentile
+min_gap = 0.12                  # seconds
+gap_min = 0.1                   # clock only
+gap_max = 0.33                  # clock only
+
+[looks.v1.flash]
+min_percentile = 95
+decay = 0.08
+exposure_gain = 0.0
+core_gain = 0.0
+
+[looks.v1.lens]
+bloom = { radii = [0.006, 0.03, 0.25], gains = [0.4, 0.7, 0.9] }
+streak = { threshold = 0.2, h_length = 0.11, v_length = 0.11, h_gain = 15.0, v_gain = 12.0, tail = 0.12, tail_length = 0.35, color = [0.9689, 0.9919, 1.1718], tint = 1.0 }   # color: palettes/v1.json "arm"
+hatch = { amount = 1.2, h_length = 0.005, v_length = 0.005, texels = 128, dither = 1.0, step = 0.5 }   # the cross-hatched texture: strength, arm lengths, cells per frame height, dither contrast, phase per new dither
+fringe = { amount = 0.002 }
+soften = { sigma = 0.0015 }
+vignette = { amount = 0.4, inner = 0.3 }
+rolloff = { exposure = 1.0, white = 0.3 }
+ramp = { amount = 0.0, stops = [[0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]] }
+grain = { amount = 0.02, shadow = 1.5, size = 0.0012, step = 0.1 }   # film layer (grain, dust, hairlines) renews every step of phase
+dust = { amount = 0.1, density = 30.0, size = 0.0012 }
+hairline = { amount = 0.03, h_rate = 0.2, v_rate = 0.3, width = 0.0008 }
+
+# ---------------------------------------------------------------------------------------------------------------
+# V2 bokeh behind bars (phase 2d): glitter at many depths, a new scene per bar, exposure flutter on the pulses.
+[looks.v2]
+generator = "crystal"           # a rigid crystal material in depth with light moving over it, a new scene each bar
+palette = "v2_all"
+shutter = 0.5
+
+[looks.v2.crystal]              # macro footage of crystal: shards sharp in the focal plane, soft blobs in front and behind
+pieces = 12000                   # pieces per scene (the same at every quality)...
+samples = 80                   # ...and samples per piece: the fixed sample set
+fill_min = 0.10                 # share of pieces present when the filter is closed...
+fill_curve = "brightness_slow"  # ...rising to all as it opens (held for each scene from its start)
+blur_min = 0.003                # aperture when closed...
+blur_amount = 0.12              # ...plus this x (blur_curve / its 95th percentile): blur radius = aperture x |z - 1| / z
+blur_curve = "brightness_slow"
+open = [127.5, 128.5]           # fill and softness follow their curves only from here (the breakdown opens on a few specks)
+depth = [0.35, 4.0]             # nearest and farthest depth (focal plane = 1)
+surface = 0.7                   # share of pieces on the material's tilted surface (sharp where it crosses focus)...
+surface_tilt = 2.5              # ...how fast it leaves focus across the frame...
+surface_thick = 0.05            # ...and how thick it is
+margin = 0.25                   # field beyond the frame edge (frame heights)
+cluster = 0.8                   # share of pieces in clumps...
+clusters = 20                    # ...around this many places per scene...
+cluster_size = 0.12             # ...this wide (frame heights)
+length = 0.02                  # median shard length at the focal plane (frame heights)...
+length_spread = 1.0             # ...lognormal spread (a few large ones)
+width = [0.08, 0.35]             # shard width as a fraction of its length
+needle = 0.5                    # share of needles and scratches
+bright_spread = 1.0             # lognormal spread of piece brightness
+diffuse = 0.15                  # light every piece has without a glint
+glint_width = 0.15               # how closely a facet must face the light to glint (facings fill a disc of radius 1)
+light_range = 1.0               # how far the lights' directions range over that disc
+light_speed = 0.05              # the slow light's drift (cycles per second)
+glint_slow = 1.0                # glints from the slow light
+glint_pulse = 6.0               # glints from each pulse's light...
+glint_attack = 0.02             # ...rising in about a frame...
+glint_decay = 0.1               # ...and dying over a few
+glint_burst = 6.0               # after a cut: a new light every frame...
+glint_white = 0.5               # how far a glint goes towards white
+streaks = 0.02                  # share of pieces that are still vertical streaks (in scenes that have them)...
+streak_length = [0.05, 0.5]     # ...this long (frame heights)...
+streak_bright = 0.4             # ...this bright
+glare_share = 0.04              # share of pieces that make the glare from one side...
+glare_gain = 1.0                # ...this bright at the brightest frames...
+glare_threshold = 0.5           # ...on pulses above this flash level
+glare_reach = 0.3               # how far it reaches in from the edge (frame heights)
+glare_size = 0.1                # its softness (frame heights)
+sprite_min = 0.6                # smallest sprite (px sigma)
+sprite_max = 10.0               # largest sprite (px sigma; points are at most 64 px)
+color_spread = 0.04             # palette spread inside a scene's colour
+
+[looks.v2.scenes]               # one scene per bar from the breakdown's start, each with its own layout, view and colour
+start = 127.5
+bar = 1.818                     # seconds per bar at 132 BPM
+lengths = { bar = 0.6, half = 0.2, long = 0.2 }   # scene kinds: about a bar, a half bar, a long hold
+long_bars = [1.8, 3.2]          # a long hold lasts this many bars
+min_scene = 0.6                 # no scene shorter than this (s); every cut lands on a pulse
+long_holds = 2                  # at least this many long holds...
+check = 40.0                    # ...in this many seconds from the start
+layouts = { lattice = 1.0, open = 1.0 }
+bars = [1, 6]                   # lattice bars per scene
+bar_wide = [0.05, 0.14]         # half widths of wide bars...
+bar_narrow = [0.008, 0.03]      # ...and narrow ones (half of each kind)
+band_width = [0.03, 0.08]       # half width of the lattice's horizontal band
+line_width = 0.004              # the thin lines beside the band...
+line_gap = 0.03                 # ...this far from it
+lattice_dark = 0.9
+edge = 0.5                      # softness of the lattice's edges (share of each half width)
+travel_speed = [0.03, 0.14]    # every scene's view travels this fast until the next cut (frame heights per second at the focal plane)...
+travel_reach = 0.26             # ...but never farther than this in one scene
+settle = 0.06                   # after a cut the view eases over up to this distance, in its own direction...
+settle_time = [0.15, 1.2]       # ...with a time constant in this range, different per scene: no overshoot
+travel_soften = [0.05, 0.6]     # travel faster than this (frame heights/s) keeps only this share of the excess: slows only the fast scenes
+settle_soften = [0.08, 0.6]     # the same for the speed the ease starts at
+turn = 1.2                      # the travel's heading wanders by up to about this much (radians)...
+pace = [0.65, 1.15]             # ...and its speed rises and falls between these multiples of the scene's speed...
+wander_rate = [0.2, 1.2]        # ...in slow waves of these rates (per second), different per scene
+burst_none = 0.5                # share of cuts with no burst of light
+burst_strength = [0.4, 1.0]     # the others: this strong...
+burst_hold = [0.0, 0.6]         # ...holding this long (s)...
+burst_decay = [0.3, 1.5]        # ...then calming over this long (s)
+streak_scenes = 0.6             # share of scenes with streaks
+colors = [0.0, 0.031, 0.11, 0.016, 0.14, 0.0, 0.047, 0.125]   # palette positions per scene: the cold end (blue, violet-magenta, magenta)
+
+[looks.v2.light]
+exposure = 1.0
+density_log = 8.0
+hot_warmth = 0.0                # dense light shifts towards the palette's warm end; off (user chose the haze without it, 03:26)
+hot_level = 2.5                 # density, x the frame mean, where that shift is half way
+vibrancy = 2.5                  # chroma of the accumulated light (1 = as summed)
+de_radius = 0.004               # density estimation: sparse points spread over this radius (frame height)
+de_level = 2.0                  # ...where density is below this many times the frame mean
+level_floor = 0.0
+level_amount = 1.0
+core_size = 0.0008                # the invisible core point that feeds the arms (not drawn)
+core_gain = 0.0                # the core point: steady, never out; it feeds the streak arms
+core_color = [1.2548, 0.8866, 1.3734]   # palettes/v1.json "hot"
+halo_size = 0.025               # the glow around the core, which swells slowly with loudness
+halo_gain = 0.0
+core_floor = 0.1                # halo light = halo_gain x (floor + amount x (core_curve / its 95th percentile)^contrast)
+core_amount = 1.5               # the core never goes out and swells slowly with loudness, ~300-400 ms late (V1)
+core_curve = "level_slow"
+core_contrast = 4.0               # (curve / 95th pct)^contrast: this song's loudness swings less than V1's music
+level_curve = "brightness_slow"      # slow brightness follows this curve; fast flashes come from the pulses
+
+[looks.v2.drive]                # the song moves the look: slow drift between pulses, a burst on each pulse
+drift = 0.5                     # phase per second between pulses
+kick = 0.0                      # phase jump per pulse (at strength 1): how far the smoke is carried and re-formed
+kick_decay = 0.08               # seconds the jump takes to settle
+flash = 4.0                     # picture brightness flash on a pulse
+flash_attack = 0.015            # flash rises in about a frame...
+flash_decay = 0.08              # ...and falls over two or three
+tint = 0.0                      # colour cast each pulse pushes the light towards (0..1); a new palette colour per pulse
+arm_vary = 0.0                  # 0 = streak arms always full; 1 = each half-arm follows its own light
+arm_base = 1.0                  # slow part of each half-arm's light...
+arm_off = 0.22                  # ...which is off this share of the time
+arm_speed = 0.5                 # how fast the slow part changes, per unit phase
+arm_flare_gain = 1.0            # flares of each half-arm on its chosen pulses
+arm_rate = 0.3                  # share of pulses that fire a flare on a given half-arm
+arm_width = [0.27, 0.57]        # flare length in seconds (8-17 frames at 30 fps, as V1)
+arm_pair = 0.5                  # how much the master's left and right arms (V1's up and down in 9:16) share
+arm_pair2 = 0.0                 # how much the master's up and down arms (V1's left and right in 9:16) share
+centre_flare = false             # the centre flare on chosen pulses: true = V1 as approved (C), false = the haze-only baseline (A); key C in the live window
+centre_gain = 0.0               # its strength: the core source feeding the arms rises x(1 + gain)...
+centre_matter = 0.0             # ...and the dense matter near the crossing brightens x(1 + this x (density/level)^pow)
+centre_reach = [0.1, 0.1]       # how far that reaches across / along the axes from the crossing, frame heights
+centre_level = 15.0             # density (x the frame mean) that gets the full gain...
+centre_pow = 2.0                # ...and how steeply it falls below that: the shape comes from the matter, the haze is barely touched
+centre_rate = 0.7               # share of pulses that fire it
+centre_attack = 0.015           # rises in about a frame...
+centre_decay = 0.1              # ...and dies over a few
+chord_kick = 0.0                # phase jump on each chord change (a new arrangement); 0 = off
+chord_decay = 0.1
+flash_ramp = [0.0, 0.0, 1.0, 1.0]   # flash depth grows through a stretch: [start s, end s, gain at start, gain at end]; this = as set
+
+[looks.v2.bass]                # V4's bass layer; off here
+bass_layer = true
+light = 1.5
+light_curve = "sub_fast"
+size = 0.0
+size_curve = "sub_swell"
+
+[looks.v2.pulse]                # PLAN 6.8: the pulse list that drives the look
+source = "pump"                 # a feature's peaks (the song's own pulse) or "clock" (seeded irregular gaps)
+prominence = 0.05               # peak prominence, in units of the feature's 95th percentile
+min_gap = 0.12                  # seconds
+gap_min = 0.1                   # clock only
+gap_max = 0.33                  # clock only
+
+[looks.v2.flash]
+min_percentile = 95
+decay = 0.08
+exposure_gain = 0.0
+core_gain = 0.0
+
+[looks.v2.lens]
+bloom = { radii = [0.006, 0.03, 0.25], gains = [0.6, 0.9, 1.2] }
+streak = { threshold = 0.8, h_length = 0.02, v_length = 0.02, h_gain = 0.0, v_gain = 0.0, tail = 0.12, tail_length = 0.35, color = [0.9689, 0.9919, 1.1718], tint = 1.0 }   # off: V2's specks have no star glints
+hatch = { amount = 0.0, h_length = 0.005, v_length = 0.005, texels = 128, dither = 1.0, step = 0.5 }   # off for V2: its short cross arms drew four-point stars on every speck
+fringe = { amount = 0.002 }
+soften = { sigma = 0.0015 }
+vignette = { amount = 0.4, inner = 0.3 }
+rolloff = { exposure = 1.0, white = 0.3 }
+ramp = { amount = 0.0, stops = [[0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]] }
+grain = { amount = 0.02, shadow = 1.5, size = 0.0012, step = 0.1 }   # film layer (grain, dust, hairlines) renews every step of phase
+dust = { amount = 0.1, density = 30.0, size = 0.0012 }
+hairline = { amount = 0.03, h_rate = 0.2, v_rate = 0.3, width = 0.0008 }
+
+# ---------------------------------------------------------------------------------------------------------------
+# V3 silk ribbons (phase 2c): the flame generator held nearly still, flashing on every pulse; a new arrangement per chord.
+[looks.v3]
+generator = "ribbon"            # the flame held nearly still, drawn as fibres along its sheets; flashes on the pulses
+palette = "v3"
+shutter = 0.5
+
+[looks.v3.flame]
+seed = 7
+transforms = 4
+variations = { linear = 1.0, sinusoidal = 1.0, spherical = 0.6, swirl = 0.6, horseshoe = 0.3, bubble = 0.6, julia = 0.0, disc = 0.0, blur = 0.0, gaussian = 0.0 }
+contraction = [0.4, 0.85]       # range of each transform's main scale
+anisotropy = [0.02, 0.4]        # range of its second scale as a fraction of the first (low = stretched into filaments)
+spread = 0.3                    # range of each transform's offset
+iterations = 20
+evolve_speed = 0.3              # how fast the transforms drift (cycles per unit phase); the overnight speed (step 9, user's choice)
+evolve_offset = 30.8947          # where in its evolution the flame is: phase units added to the song phase (x evolve_speed); 30.8947 = the overnight V3's starting shape at 167.5 s
+evolve_amount = 0.6            # how far they drift
+color_speed = 0.95
+soft = 0.015                     # gaussian jitter at every step (flame-space units)
+soft_pow = 2.0                  # per point soft x u^pow: > 1 keeps more points sharp (filaments), < 1 more haze
+zoom = 1.6                     # flame space -> frame height
+center = [0.0, 0.0]
+rotation = 0.0                  # degrees
+life = 1.0                      # phase units a point of smoke is carried before it is re-emitted from the flame
+flow_steps = 8                  # flow steps per life
+flow = 0.0                     # distance carried per unit phase (frame heights)
+flow_scale = 3.0                # flow cells per frame height
+flow_evolve = 0.5               # how fast the flow field itself changes per unit phase
+fade_pow = 0.8                  # smoke light fades with age as (1 - age)^pow
+flow_large = 1.0                # weight of a larger, slower flow octave (uneven structure sizes)
+seam_flow = 0.0                 # flow mismatch across the 9:16 view's horizontal axis: above and below differ (V1's seam)
+zone = 0.0                      # how much a point's colour comes from the colour-zone field where it is
+zone_scale = 1.8                # colour zones per frame height
+zone_speed = 0.6                # how fast the zones change per unit phase
+zone_contrast = 1.0             # 1 = palette colours in the reference's proportions; higher = harder zone edges, more of the ends
+haze_share = 0.2                # share of points blurred into haze volumes; the rest stay sharp for fold edges
+haze_min = 0.02
+haze_max = 0.06
+light_radius = 0.8             # the cloud's light falls off with distance from the centre (gaussian radius)
+seam = 0.0                      # how much darker a quadrant can get than its neighbour
+seam_speed = 0.03
+blur_min = 0.0                  # depth of field: each point is blurred by a radius between these
+blur_max = 0.02
+blur_pow = 1.0                  # < 1 favours blurred points, > 1 favours sharp ones
+
+[looks.v3.ribbon]               # the sheets drawn as fibres running along them
+life = 0.6                      # phase units a fibre holds its place before it is drawn anew (drift 0.25/s: ~2.4 s)
+string_points = 32              # points per fibre
+string_length = 0.06            # median fibre length, frame heights
+string_spread = 0.6             # lognormal spread of fibre lengths
+string_jitter = 0.0005          # sideways scatter of a fibre's points
+haze_share = 0.5                # share of fibres blurred into the sheet's translucent body...
+haze_blur = 0.02               # ...by this radius
+light_radius = 0.8              # light falls off away from the centre (gaussian radius); darker corners
+bright_spread = 0.8             # lognormal spread of fibre brightness
+
+[looks.v3.light]
+exposure = 0.07
+density_log = 5.0
+hot_warmth = 0.0                # dense light shifts towards the palette's warm end; off (user chose the haze without it, 03:26)
+hot_level = 2.5                 # density, x the frame mean, where that shift is half way
+vibrancy = 1.3                  # chroma of the accumulated light (1 = as summed)
+de_radius = 0.004               # density estimation: sparse points spread over this radius (frame height)
+de_level = 2.0                  # ...where density is below this many times the frame mean
+level_floor = 0.0
+level_amount = 1.0
+core_size = 0.0008                # the invisible core point that feeds the arms (not drawn)
+core_gain = 0.0                # the core point: steady, never out; it feeds the streak arms
+core_color = [0.734, 0.927, 2.506]   # palettes/v1.json "hot"
+halo_size = 0.025               # the glow around the core, which swells slowly with loudness
+halo_gain = 0.0
+core_floor = 0.1                # halo light = halo_gain x (floor + amount x (core_curve / its 95th percentile)^contrast)
+core_amount = 1.5               # the core never goes out and swells slowly with loudness, ~300-400 ms late (V1)
+core_curve = "level_slow"
+core_contrast = 4.0               # (curve / 95th pct)^contrast: this song's loudness swings less than V1's music
+level_curve = "level_slow"      # slow brightness follows this curve; fast flashes come from the pulses
+
+[looks.v3.drive]                # the song moves the look: slow drift between pulses, a burst on each pulse
+drift = 0.25                     # phase per second between pulses
+kick = 0.0                      # phase jump per pulse (at strength 1): how far the smoke is carried and re-formed
+kick_decay = 0.08               # seconds the jump takes to settle
+flash = 6.0                     # picture brightness flash on a pulse
+flash_attack = 0.02            # flash rises in about a frame...
+flash_decay = 0.07              # ...and falls over two or three
+tint = 0.0                      # colour cast each pulse pushes the light towards (0..1); a new palette colour per pulse
+arm_vary = 0.0                  # 0 = streak arms always full; 1 = each half-arm follows its own light
+arm_base = 1.0                  # slow part of each half-arm's light...
+arm_off = 0.22                  # ...which is off this share of the time
+arm_speed = 0.5                 # how fast the slow part changes, per unit phase
+arm_flare_gain = 1.0            # flares of each half-arm on its chosen pulses
+arm_rate = 0.3                  # share of pulses that fire a flare on a given half-arm
+arm_width = [0.27, 0.57]        # flare length in seconds (8-17 frames at 30 fps, as V1)
+arm_pair = 0.5                  # how much the master's left and right arms (V1's up and down in 9:16) share
+arm_pair2 = 0.0                 # how much the master's up and down arms (V1's left and right in 9:16) share
+centre_flare = false             # the centre flare on chosen pulses: true = V1 as approved (C), false = the haze-only baseline (A); key C in the live window
+centre_gain = 0.0               # its strength: the core source feeding the arms rises x(1 + gain)...
+centre_matter = 0.0             # ...and the dense matter near the crossing brightens x(1 + this x (density/level)^pow)
+centre_reach = [0.1, 0.1]       # how far that reaches across / along the axes from the crossing, frame heights
+centre_level = 15.0             # density (x the frame mean) that gets the full gain...
+centre_pow = 2.0                # ...and how steeply it falls below that: the shape comes from the matter, the haze is barely touched
+centre_rate = 0.7               # share of pulses that fire it
+centre_attack = 0.015           # rises in about a frame...
+centre_decay = 0.1              # ...and dies over a few
+chord_kick = 0.0                # phase jump on each chord change (a new arrangement); 0 = off (step 6: V3 never re-arranges)
+chord_decay = 0.08
+flash_ramp = [167.5, 211.5, 1.0, 1.5]   # flash depth grows through a stretch: [start s, end s, gain at start, gain at end]; this = as set
+
+[looks.v3.bass]                # V4's bass layer; off here
+bass_layer = true
+light = 1.0
+light_curve = "sub_fast"
+size = 0.0
+size_curve = "sub_swell"
+
+[looks.v3.pulse]                # PLAN 6.8: the pulse list that drives the look
+source = "pump"                 # a feature's peaks (the song's own pulse) or "clock" (seeded irregular gaps)
+prominence = 0.05               # peak prominence, in units of the feature's 95th percentile
+min_gap = 0.12                  # seconds
+gap_min = 0.1                   # clock only
+gap_max = 0.33                  # clock only
+
+[looks.v3.flash]
+min_percentile = 95
+decay = 0.08
+exposure_gain = 0.0
+core_gain = 0.0
+
+[looks.v3.lens]
+bloom = { radii = [0.006, 0.03, 0.25], gains = [0.4, 0.6, 0.6] }
+streak = { threshold = 0.5, h_length = 0.11, v_length = 0.11, h_gain = 2.0, v_gain = 1.0, tail = 0.12, tail_length = 0.35, color = [0.9689, 0.9919, 1.1718], tint = 1.0 }   # color: palettes/v1.json "arm"
+hatch = { amount = 1.2, h_length = 0.005, v_length = 0.005, texels = 128, dither = 1.0, step = 0.5 }   # the cross-hatched texture: strength, arm lengths, cells per frame height, dither contrast, phase per new dither
+fringe = { amount = 0.002 }
+soften = { sigma = 0.0015 }
+vignette = { amount = 0.4, inner = 0.3 }
+rolloff = { exposure = 1.0, white = 0.3 }
+ramp = { amount = 0.0, stops = [[0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]] }
+grain = { amount = 0.02, shadow = 1.5, size = 0.0012, step = 0.1 }   # film layer (grain, dust, hairlines) renews every step of phase
+dust = { amount = 0.1, density = 30.0, size = 0.0012 }
+hairline = { amount = 0.03, h_rate = 0.2, v_rate = 0.3, width = 0.0008 }
+
+# ---------------------------------------------------------------------------------------------------------------
+# V4 prism cross (phase 2b). Built in the 9:16 view's own coordinates: V4 is a portrait reference.
+[looks.v4]
+generator = "prism"             # flame fibres shaped into re-forming skeletons, drawn as dotted strings, plus horizon and bursts
+palette = "v4"
+shutter = 0.5
+
+[looks.v4.flame]                # the fibre texture: the same chaos game as V1, its phase set per shape state
+seed = 11
+transforms = 4
+variations = { linear = 1.0, sinusoidal = 1.0, spherical = 0.6, swirl = 0.6, horseshoe = 0.3, bubble = 0.6, julia = 0.6, disc = 0.3, blur = 0.0, gaussian = 0.0 }
+contraction = [0.4, 0.85]
+anisotropy = [0.05, 1.0]        # low second scale stretches the flame into fibres
+spread = 0.3
+iterations = 20
+evolve_speed = 0.9
+evolve_offset = 0.0              # where in its evolution the flame is: phase units added to the song phase (x evolve_speed)
+evolve_amount = 1.0
+color_speed = 0.95
+soft = 0.02
+soft_pow = 2.0
+seam = 0.0
+seam_speed = 0.0
+
+[looks.v4.prism]
+shapes = { curtain = 1.0, fan_up = 1.0, fan_down = 1.0, pyramid = 1.0, streak = 0.5, bare = 0.5 }   # how often each skeleton is picked at a re-form
+morph = 0.05                    # seconds a re-form takes (1-2 frames)
+jump = 1.7                      # flame phase between states: large = an unrelated new shape
+shape_change = 1.0              # share of pulses on which the skeleton changes too (r10 tried 0.6; off for V4)
+creep = 0.1                     # flame phase per second while a state holds
+string_points = 96              # points per string (dotted strings)
+string_length = 0.15            # median string length, frame heights
+string_spread = 1.0             # lognormal spread of string lengths
+string_jitter = 0.0008          # sideways scatter of a string's dots
+skeleton = 0.6                  # share of strings shaped into the state's skeleton; the rest fall as the flame does
+fibre = 1.0                     # share of strings placed by the flame inside the skeleton (else uniform)
+shape_gain = 2.0                # flame -> skeleton coordinates (tanh gain)
+zoom = 0.4                      # flame -> frame heights when skeleton = 0
+fibre_gain = 1.0
+wander = 0.0
+mirror = 0.4                    # share of strings mirrored left to right (V4's fans: 0.76)
+light_radius = 0.6
+bare = 0.05                     # matter left in a bare-cross state
+bright_spread = 1.5             # lognormal spread of string brightness
+horizon_share = 0.06            # share of points on the dotted horizon line
+horizon_width = 0.15            # its exponential falloff from the centre, frame heights
+horizon_thick = 0.002
+horizon_sparkle = 8.0          # sparkle peaks on the horizon, re-seeded at each re-form
+beam_share = 0.06               # the cross's vertical beam as matter (it persists, like the horizon): share of points
+beam_width = 0.002              # its thin core's width, frame heights
+beam_glow = 0.5                 # share of its points in a wide glow...
+beam_glow_width = 0.03          # ...this wide
+beam_length = 0.5               # exponential falloff up and down from the centre
+cross_gain = 1.0
+burst = { min_percentile = 99.5, min_gap = 6.0, white = 0.034, afterglow = 0.05, share = 0.08, length = 0.6, rays = 48, fibre = 3.0, extra = [] }   # bursts on the song's strongest hits: white frame, afterglow, rays
+
+[looks.v4.light]
+exposure = 0.015
+density_log = 60.0
+hot_warmth = 0.0
+hot_level = 2.5
+vibrancy = 1.6
+de_radius = 0.004
+de_level = 2.0
+level_floor = 0.3
+level_amount = 0.7
+core_size = 0.0008
+core_gain = 25.0                # the invisible core feeding the arms; never out (V4's core stays above 0.29)
+core_color = [1.5663, 0.7774, 1.5373]   # palettes/v4.json "hot"
+halo_size = 0.025
+halo_gain = 0.0
+core_floor = 0.1
+core_amount = 1.5
+core_curve = "level_slow"
+core_contrast = 4.0
+level_curve = "level_slow"
+
+[looks.v4.drive]
+drift = 0.8
+kick = 0.7
+kick_decay = 0.05
+flash = 1.5
+flash_attack = 0.015
+flash_decay = 0.06
+tint = 0.0
+arm_vary = 1.0
+arm_base = 1.0
+arm_off = 0.35                  # V4's half-arms are absent 30-41% of frames
+arm_speed = 0.5
+arm_flare_gain = 1.0
+arm_rate = 0.5                  # about two flares a second per half-arm at the song's ~3.4 pulses/s
+arm_width = [0.2, 0.23]         # 6-7 frames
+arm_pair = 0.5                  # partners in a pair move together loosely (V4: 0.49 and 0.58); the pairs stay independent
+arm_pair2 = 0.55
+centre_flare = false
+centre_gain = 0.0
+centre_matter = 0.0
+centre_reach = [0.1, 0.1]
+centre_level = 15.0
+centre_pow = 2.0
+centre_rate = 0.0
+centre_attack = 0.015
+centre_decay = 0.1
+chord_kick = 0.0                # phase jump on each chord change (a new arrangement); 0 = off
+chord_decay = 0.1
+flash_ramp = [0.0, 0.0, 1.0, 1.0]   # flash depth grows through a stretch: [start s, end s, gain at start, gain at end]; this = as set
+
+[looks.v4.bass]                 # the bass layer on top of r04: the picture breathes with each bass note
+bass_layer = true               # true = r04 with the bass layer, false = r04 exactly; key B in the live window
+light = 2.5                     # brightness x (1 + light x (light_curve / its 95th percentile)), on top of the loudness follow
+light_curve = "sub_fast"
+size = 0.15                     # the fibre form's size x (1 + size x (size_curve / its 95th percentile)); cross and horizon stay put
+size_curve = "sub_swell"
+
+[looks.v4.pulse]
+source = "pump"
+prominence = 0.05
+min_gap = 0.1
+gap_min = 0.1
+gap_max = 0.33
+
+[looks.v4.flash]
+min_percentile = 95
+decay = 0.08
+exposure_gain = 0.0
+core_gain = 0.0
+
+[looks.v4.lens]
+bloom = { radii = [0.006, 0.03, 0.25], gains = [0.4, 0.6, 0.5] }
+streak = { threshold = 0.2, h_length = 0.5, v_length = 0.15, h_gain = 15.0, v_gain = 4.0, tail = 0.3, tail_length = 1.0, color = [1.0938, 0.9606, 1.1140], tint = 1.0 }   # h = the 9:16 view's vertical beam; color: palettes/v4.json "arm"
+hatch = { amount = 1.2, h_length = 0.005, v_length = 0.005, texels = 128, dither = 1.0, step = 0.5 }
+fringe = { amount = 0.002 }
+soften = { sigma = 0.0015 }
+vignette = { amount = 0.4, inner = 0.3 }
+rolloff = { exposure = 1.0, white = 0.3 }
+ramp = { amount = 0.0, stops = [[0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]] }
+grain = { amount = 0.02, shadow = 1.5, size = 0.0012, step = 0.1 }
+dust = { amount = 0.1, density = 30.0, size = 0.0012 }
+hairline = { amount = 0.03, h_rate = 0.2, v_rate = 0.3, width = 0.0008 }

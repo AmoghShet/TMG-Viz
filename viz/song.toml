@@ -1,0 +1,111 @@
+# The song's arrangement: which look plays where. The section editor (python viz/editor.py) rewrites this
+# file whole after every edit; render.py reads it for the whole-song timeline ([look] active = "timeline").
+# The hand-over into a stretch, in seconds and time order (fade_in and fade_out absent = 0):
+#   fade_in    its looks build up inside the picture before it, ending where the crossover starts;
+#   crossover  the picture then changes over to it, ending on its first pulse (0 = a hard cut);
+#   fade_out   the looks of the stretch before it then leave its picture (sooner if the next hand-over starts first).
+# set: settings of the stretch's look that differ here (dropped when the stretch changes look).
+
+fade = [225.0, 245.0]           # the song fades to black over this time, whatever is showing
+
+[[stretch]]
+start = 0.0
+look = "v4"
+crossover = 0.0
+set = { "prism.string_length" = 0.03 }
+note = "It's a build: V4 as short dotted fragments"
+
+[[stretch]]
+start = 14.7
+look = "v4"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+set = { "prism.string_length" = 0.07 }
+note = "V4, something diff: medium strings"
+
+[[stretch]]
+start = 29.24
+look = "v4"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+note = "V4, something more: V4 in full"
+
+[[stretch]]
+start = 43.79
+look = "v1"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+note = "Calm vocals: V1"
+
+[[stretch]]
+start = 72.88
+look = "v3"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+note = "Bridge: V3"
+
+[[stretch]]
+start = 87.42
+look = "v1"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+set = { "drive.kick" = 1.0, "drive.flash" = 3.0, "light.exposure" = 0.13 }
+layers = { "v3" = 0.35 }
+note = "Chorus: a mix of V1 & V3"
+
+[[stretch]]
+start = 116.52
+look = "v4"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+note = "Intro like build: V4"
+
+[[stretch]]
+start = 123.79
+look = "v2"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+note = "Complete vibe switch: V2"
+
+[[stretch]]
+start = 138.33
+look = "v3"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+note = "Vocals come in: V3 (the slow build starts)"
+
+[[stretch]]
+start = 167.42
+look = "v2"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+layers = { "v3" = 0.35 }
+note = "Slow build: V2 + V3"
+
+[[stretch]]
+start = 181.97
+look = "v2"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+layers = { "v3" = 0.35, "v1" = 0.25 }
+note = "Slow build: V2 + V3 + a lil V1"
+
+[[stretch]]
+start = 211.06
+look = "v4"
+fade_in = 14.545
+crossover = 1.818
+fade_out = 5.455
+set = { "pulse.min_gap" = 0.3 }
+layers = { "v1" = 1.0 }
+note = "Outro fade out: V4 + V1"

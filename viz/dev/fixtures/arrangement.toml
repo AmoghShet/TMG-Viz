@@ -1,0 +1,65 @@
+# The song's arrangement: which look plays where. The section editor (python viz/editor.py) rewrites this
+# file whole after every edit; render.py reads it for the whole-song timeline ([look] active = "timeline").
+# The hand-over into a stretch, in seconds and time order (fade_in and fade_out absent = 0):
+#   fade_in    its looks build up inside the picture before it, ending where the crossover starts;
+#   crossover  the picture then changes over to it, ending on its first pulse (0 = a hard cut);
+#   fade_out   the looks of the stretch before it then leave its picture (sooner if the next hand-over starts first).
+# set: settings of the stretch's look that differ here (dropped when the stretch changes look).
+
+fade = [225.0, 245.0]           # the song fades to black over this time, whatever is showing
+
+[[stretch]]
+start = 0.0
+look = "v4"
+crossover = 0.0
+note = "intro: V4 r04 with the bass layer"
+
+[[stretch]]
+start = 44.0
+look = "v1"
+fade_in = 14.545
+crossover = 0.6
+fade_out = 5.455
+note = "A: V1 with the centre flare"
+
+[[stretch]]
+start = 87.5
+look = "v1"
+fade_in = 14.545
+crossover = 0.6
+fade_out = 5.455
+set = { "drive.kick" = 1.0, "drive.flash" = 3.0, "light.exposure" = 0.13 }
+note = "lift: V1 denser, with bigger kicks"
+
+[[stretch]]
+start = 124.0
+look = "v4"
+fade_in = 14.545
+crossover = 0.15
+fade_out = 5.455
+set = { "prism.burst.extra" = [124.943] }
+note = "the noise burst: V4's big burst fires on its first pulse"
+
+[[stretch]]
+start = 127.5
+look = "v2"
+fade_in = 14.545
+crossover = 0.0
+fade_out = 5.455
+note = "breakdown: V2, cold colours, opening on a few specks"
+
+[[stretch]]
+start = 167.42666666666668
+look = "v3"
+crossover = 0.6
+note = "climax: V3"
+
+[[stretch]]
+start = 211.5
+look = "v4"
+fade_in = 14.545
+crossover = 0.6
+fade_out = 5.455
+set = { "pulse.min_gap" = 0.3 }
+layers = { "v3" = 0.35 }
+note = "outro: V4 slowing (fewer re-forms) and thinning to black by 4:05"
