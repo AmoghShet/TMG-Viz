@@ -3,6 +3,8 @@
 An audio visualizer for one song, "Today's Modern Graves": four looks made of light points, arranged along the
 song, with the vocals leading the reactions.
 
+**Music video:** https://youtu.be/KWgMi7qYRPQ
+
 Every look is millions of tiny additive light points on black, shaped on the GPU and put through one lens and
 film stage (bloom, light streaks, colour fringing, grain, dust):
 - **V1, "Cross + Flare"** (`flame`): each point runs its own chaos game through a set of drifting transforms.
