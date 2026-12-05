@@ -848,3 +848,16 @@ User: "If there are any purgable snapshots or tests we don't need, clear those f
 - Check against the 1080p 9:16, every frame at 90x160 (scratchpad rev14/scan4k.py, scan4k.txt): 7440 frames each; mean level 81.45 vs 81.49, per-frame level difference mean 0.23 / max 2.75, correlation 0.99997; black runs identical; worst near-white 9.6% at 122.25 s (1080p 9.1%). Looked at full-resolution crops at 60 s and 190 s: smooth gradients, fine grain, no blocking.
 - Watchdog cron job 07590e64 deleted. Builder standing by, told not to render until it hears from me.
 - State for the morning: viz/ = snapshot 20261205_0118_step14_handover_build_up + viz/song.toml with fade_in 14.545 / crossover 1.818 / fade_out 5.455 on all 11 hand-overs. Nobody has watched any of these videos in motion or with sound. For the user to judge: the hand-overs themselves; the whole video being brighter and busier (most of it has a neighbour arriving or leaving); the outro opening at the slow build's brightness; the 4-bar part at 1:57-2:04 holding three parts' looks. If they like it, 30 GB sits in the Trash folder "TMG Viz cleanup 2026-12-05" for them to empty.
+
+## 2026-12-05 11:17 IST — Pushed to GitHub, repo made public (reviewer)
+
+User: "upload all the code we built to GitHub following the same style of naming convention I usually do", then "also make it public", then "Make it public, and link my music video here: https://youtu.be/KWgMi7qYRPQ".
+
+- Repo: https://github.com/AmoghShet/TMG-Viz (public, branch `main`). The project folder is now a git repository; `origin` is that repo.
+- Named after their recent repos (`Ember-Viz`, `Inverse-Shadow-Depth-Viz`): Title-Case with hyphens ending in `-Viz`, a one-line description, first commit "Name: description", no licence, no topics, created private and then made public.
+- In: `viz/` (code, shaders, settings, `song.toml`, palettes, dev checks), `stems/*.py`, `refs/motion_study/` scripts and findings, `PLAN.md`, `briefs/`, `reports/`, `NOTES.md`, the three analysis files with their two charts, a new `README.md` and `.gitignore`. 152 files, 2.4 MB.
+- Out (`.gitignore`): audio and stems, `*.npz` / `*.npy` feature files (made again by `viz/analyze.py` and `viz/voice.py`), `out/`, `snapshots/`, reference frames and screenshots under `refs/`, `.venv/`, `.claude/`.
+- Scanned the committed files before pushing: no keys, tokens or email addresses. They do name the album ("Dysthymic" [LP], track 6, the cover art) and the iCloud folder path of the song; I asked, and the user chose public with those in.
+- The music video link is in the README's first lines and in the repo's About link. The About link is my addition.
+- Layout left as it is (`viz/`, `NOTES.md` not renamed to their `NOTES_<name>_log.md` pattern): the builder session, the scripts and the settings point at these paths.
+- `dev/test_arrangement.py`: 65 checks pass on the committed state. Nothing was rendered.
